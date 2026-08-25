@@ -1,0 +1,173 @@
+/* `stretch`, not `flex-start`: under flex-start every field shrank to its own
+   contents, so the two fields carrying hint paragraphs rendered wider than the
+   three without one. That is why the column was ragged, and why the two halves
+   of a FieldRow would otherwise be unequal. */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+  max-width: 32rem;
+}
+
+/* The one child that must not stretch — a single action, not a full-width bar. */
+.form > button {
+  align-self: flex-start;
+}
+
+/* 39rem, not more: .main (authed.module.css) caps its content box at
+   42rem minus 3rem of padding = 39rem = 624px, so anything larger here
+   renders identically and only misleads whoever tunes it next. Each half
+   of a paired row is therefore ~300px — enough for a name, with the
+   Maiden-name hint wrapping to two lines. */
+@media (min-width: 900px) {
+  .form {
+    max-width: 39rem;
+  }
+}
+
+.form select,
+.form input[type='text'] {
+  width: 100%;
+}
+
+/* Both fieldsets on this page (mode + sex + union picker) share the same
+   reset — a fieldset carries browser default border/padding/margin that
+   would otherwise fight the form's own spacing rhythm. */
+.segmentedField,
+.sexField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+}
+
+.segmentedLegend,
+.sexLegend {
+  padding: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+/* Same segmented-control shape as person/new/NewPersonForm.module.css's
+   sex control — the visible tappable target is the whole label (48px
+   floor), the radio itself is visually hidden but still focusable. */
+.segmented {
+  display: flex;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
+  cursor: pointer;
+  border-right: 2px solid var(--color-border-strong);
+  text-align: center;
+}
+
+.segment:last-child {
+  border-right: none;
+}
+
+.segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment:has(input:checked) {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.segment:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover:has(input:not(:checked):not(:disabled)) {
+    background: var(--color-bg-sunken);
+  }
+}
+
+.segment:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Stacked radios, used by the "which family?" union picker (child-add, 2+
+   unions) and the gender group: a vertical list rather than the horizontal
+   segmented control, because both have options whose labels ("With George
+   Baker", "Prefer not to say") run longer, and more numerous, than the
+   two-word mode toggle. Stacking keeps every option fully legible instead of
+   squeezing text below the 18px floor. */
+.stackedRadios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.stackedRadio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.stackedRadio:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+}
+
+.stackedRadio:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.error {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}
+
+/* Sits under a radio group to say what does NOT change, which is the half a
+   yes/no question cannot express on its own. */
+.fieldsetHint {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+/* Splits one radio group in two without splitting the group: the rows above
+   attach to the person this form is about, the rows below to the person being
+   created. */
+.groupNote {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,128 @@
+/*
+ * The chart's own coordinate space. Width and height come from layoutTree and
+ * are set inline; everything inside is absolutely positioned against this, so
+ * a card's DOM order is free of its screen position — which is what lets the
+ * markup march band by band in reading order while the picture is laid out
+ * geometrically.
+ */
+
+.canvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  /* The lines sit under the cards and must never swallow a tap meant for one. */
+  pointer-events: none;
+}
+
+.wire,
+.wireThin,
+.wireEnded {
+  stroke: var(--color-border-strong);
+  fill: none;
+}
+
+.wire { stroke-width: 2; }
+
+/* Half of the double bar a current union is drawn with — the ═ of a printed
+   genealogy chart. */
+.wireThin { stroke-width: 1; }
+
+/* Dashed AND captioned: see STATUS_TEXT in TreeChart.tsx. Neither half carries
+   the distinction on its own. */
+.wireEnded {
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.node {
+  position: absolute;
+}
+
+/* The junction is the link to the union page. The dot sits ON the marriage
+   bar and the caption hangs below it, rather than the pair being centred on
+   the bar — centring put the text across both partners' cards, where it was
+   clipped and unreadable. Padding is what clears the 44px tap floor around a
+   dot far smaller than that. */
+.junction {
+  position: absolute;
+  transform: translate(-50%, -22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.junctionDot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  /* Opaque, so the dot reads as a node on the line rather than a hole in it. */
+  background: var(--color-bg);
+}
+
+/* Bounded to the gap between the two partners, so a long wedding line
+   truncates instead of spilling across their cards. The full text is in the
+   title attribute and on the union page a tap away. The opaque background is
+   what lets it sit over the drop line below the junction without either
+   becoming unreadable. */
+.junctionLabel {
+  max-width: 152px;
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-sunken);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+}
+
+/* Its own line, never appended to .junctionLabel: joined on the end it was the
+   first thing the truncation ate, which silently deleted the only signal a
+   widowed union has — its bar is not dashed. One word, so it needs no
+   truncation of its own. */
+.junctionStatus {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-sunken);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .junction:hover .junctionLabel { color: var(--color-accent); }
+}
+
+.junction:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Band headings and relationship sentences: present for a screen reader,
+   absent from the picture, which states the same things with lines. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

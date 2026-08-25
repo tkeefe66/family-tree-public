@@ -1,0 +1,45 @@
+{
+  "name": "family-tree",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:bootstrap": "tsx scripts/bootstrap-db.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "backup:nightly": "tsx scripts/backup-nightly.ts",
+    "drill:restore": "tsx scripts/restore-drill.ts",
+    "ingest:sweep": "tsx scripts/ingest-sweep.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.120.0",
+    "@aws-sdk/client-s3": "^3.1106.0",
+    "@aws-sdk/s3-request-presigner": "^3.1116.0",
+    "drizzle-orm": "^0.45.2",
+    "jose": "^6.2.8",
+    "libphonenumber-js": "^1.13.10",
+    "next": "16.3.0",
+    "pg": "^8.23.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tsx": "^4.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "@types/pg": "^8.21.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.0",
+    "parse-gedcom": "^2.0.1",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,2 @@
+CREATE TYPE "public"."marital_status" AS ENUM('SINGLE', 'MARRIED', 'PARTNERED', 'WIDOWED', 'DIVORCED', 'UNKNOWN');--> statement-breakpoint
+ALTER TABLE "person" ADD COLUMN "marital_status_override" "marital_status";

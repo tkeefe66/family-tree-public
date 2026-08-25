@@ -1,0 +1,101 @@
+/* `stretch`, not `flex-start`: under flex-start every field shrank to its own
+   contents, so the two fields carrying hint paragraphs rendered wider than the
+   three without one. That is why the column was ragged, and why the two halves
+   of a FieldRow would otherwise be unequal. */
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+  max-width: 32rem;
+}
+
+/* The one child that must not stretch — a single action, not a full-width bar. */
+.form > button {
+  align-self: flex-start;
+}
+
+/* Scoped to input[type='text'], not a bare `input`: a bare selector would
+   stretch the gender radios below to the full width of the form.
+   RelativeForm.module.css scopes its own copy the same way. */
+.form select,
+.form input[type='text'] {
+  width: 100%;
+}
+
+.form textarea {
+  width: 100%;
+}
+
+/* 39rem, not more: .main (authed.module.css) caps its content box at
+   42rem minus 3rem of padding = 39rem = 624px, so anything larger here
+   renders identically and only misleads whoever tunes it next. Each half
+   of a paired row is therefore ~300px — enough for a name, with the
+   Maiden-name hint wrapping to two lines. */
+@media (min-width: 900px) {
+  .form {
+    max-width: 39rem;
+  }
+}
+
+.sexField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+}
+
+.sexLegend {
+  padding: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+/* The gender radios. Stacked rather than segmented: see the comment on the
+   fieldset in NewPersonForm.tsx. Same chip shape as RelativeForm's union
+   picker, which stacks for the same "labels are too long for one row"
+   reason. */
+.genderList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.genderOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.genderOption:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+}
+
+.genderOption:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* .segmented/.segment are gone with the three-option sex control they styled
+   — this form has no horizontal segmented control left. RelativeForm still
+   has its own copies for the "New person / Someone already in the tree"
+   toggle. */
+
+.error {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-danger);
+}

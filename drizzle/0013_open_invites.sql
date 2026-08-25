@@ -1,0 +1,2 @@
+ALTER TABLE "invite" ALTER COLUMN "email" DROP NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "invite_live_open_person_unique" ON "invite" USING btree ("tenant_id","person_id") WHERE "invite"."email" is null and "invite"."consumed_at" is null and "invite"."revoked_at" is null;

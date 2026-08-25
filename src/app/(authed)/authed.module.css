@@ -1,0 +1,426 @@
+.shell {
+  flex: 1;
+  min-height: 100vh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+  column-gap: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-raised);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tenantName {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+  column-gap: var(--space-4);
+  flex: 1;
+}
+
+.signOutForm {
+  flex-shrink: 0;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    color: var(--color-accent);
+  }
+}
+
+/* Below this width, tenant name + nav + sign-out crowd onto one line and
+   wrap mid-word. Give the tenant name its own row; nav and sign-out share
+   the second, which is where they have room.
+   Five links wrapping to two rows at tier 1's 48px control height, on top of
+   the tenant-name row and the header's own padding, ran the header past a
+   quarter of a phone screen before any page content appeared. Tier 2 (40px)
+   is still a comfortable tap target — it's what a card's own action row
+   already uses — and text stays at the 18px floor; only the wasted vertical
+   padding inside each link shrinks.
+   Placed after the rules it overrides: a media-scoped `.nav a` earlier in the
+   file loses to the plain `.nav a` below it at equal specificity regardless
+   of which media query is active. */
+@media (max-width: 640px) {
+  .tenantName {
+    flex-basis: 100%;
+  }
+  .header {
+    padding: var(--space-3) var(--space-4);
+    row-gap: var(--space-1);
+  }
+  .nav {
+    row-gap: 0;
+  }
+  .nav a {
+    min-height: var(--control-height-inline);
+  }
+}
+
+.main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.memberTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.memberTable th,
+.memberTable td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-body);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.memberTable th {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.memberTable tr:last-child td {
+  border-bottom: none;
+}
+
+/* Turn 6a/6b: the viewer's own row gets a wash on desktop and a stronger
+   accent border on the mobile card — same idea as PersonCardTile's
+   `emphasis`, applied here without adding a "You" label, which would be new
+   copy this retune is not scoped to add. */
+.memberOwnRow {
+  background: var(--color-accent-tint);
+}
+
+.roleName {
+  display: block;
+}
+
+.roleBlurb {
+  display: block;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+/* Turn 6a/6b's "Linked to" column: the linked person's small avatar + name,
+   or — when the membership carries no link (or is masked, see current.ts's
+   tenantMembers) — a plain text affordance. No dedicated "link a member to a
+   person" action exists yet (person/new/gate.ts's own SELF_BODY says as much
+   to a member who tries the one route that resembles it), so this is inert
+   text, not a link that would go nowhere. */
+.linkedPerson {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* README's small variant of PersonCardTile's avatar: 34px in this table,
+   same visual recipe (sunken paper, hairline border, bold secondary ink) at
+   a size that component isn't built to take — see PersonCardTile.module.css's
+   own comment on why .avatar there is fixed at 60px. */
+.linkedAvatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem; /* 13px */
+  font-weight: var(--font-weight-bold);
+}
+
+/* Deliberately muted rather than styled as a link (README's mock colors it
+   like one): there is nowhere for it to go today, and a link-colored,
+   underlined span that does nothing on tap is a worse affordance than a
+   plain label. */
+.linkPersonHint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+/* Joined date: shown as its own table column on desktop, dropped from the
+   card below 42rem — turn 6a's mobile card has no room for it and it is the
+   least essential fact on the row (name, role and the curator-only actions
+   all outrank it). The value stays in the DOM markup either way; this only
+   hides it visually at the width where the table becomes cards. */
+@media (max-width: 41.99rem) {
+  .memberJoined {
+    display: none;
+  }
+}
+
+/* Labels that only exist in the stacked layout below. Real DOM text, not
+   `content: attr(data-label)` — same reasoning and same technique as
+   invites/page.module.css's .cellLabel: turning the table into blocks drops
+   its semantics from the accessibility tree, and a hidden <th> association
+   cannot be relied on to survive that. */
+.cellLabel {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem; /* 13px */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* Turn 6a: below 42rem (the width .main itself caps at) the members table
+   becomes one card per member — same technique as invites/page.module.css's
+   table-to-card transform, but simpler: five columns, no horizontal
+   scroller to fall back from, and no data-label cells needed for name, role
+   or joined date (each already reads without one) — "Linked to" is the one
+   exception, labeled via .cellLabel above. */
+@media (max-width: 41.99rem) {
+  .cellLabel {
+    display: block;
+  }
+
+  /* Same divider the design draws between the role blurb and the linked-person
+     line on the mobile card. */
+  .linkedToCell {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .memberTable,
+  .memberTable tbody,
+  .memberTable tr,
+  .memberTable td {
+    display: block;
+    width: auto;
+  }
+
+  .memberTable {
+    border: none;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .memberTable thead {
+    display: none;
+  }
+
+  .memberTable tr {
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .memberTable tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .memberTable td {
+    padding: 0 0 var(--space-3) 0;
+    border-bottom: none;
+  }
+
+  .memberTable td:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Compound selector so this reliably beats the .memberTable tr rule above
+     regardless of stylesheet order — a bare .memberOwnRow has lower
+     specificity and would otherwise lose the border it's trying to set. */
+  .memberTable tr.memberOwnRow {
+    background: var(--color-bg-raised);
+    border-color: var(--color-accent);
+    border-width: 3px;
+  }
+
+  /* No actions column at all on a member's own row (the curator-action <td>
+     is conditionally omitted server-side) — an empty gap there would read as
+     something failing to load. Same rule as invites/page.module.css. */
+  .memberTable td:empty {
+    display: none;
+  }
+}
+
+.card {
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+
+.card h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+/* Direct child only — a status message (.error/.success) rendered by a form
+   nested inside the card must win on specificity, not get recolored gray by
+   this intro-paragraph rule. */
+.card > p {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+/* Save sits beside Cancel rather than under it — a row, not another item in
+   the form's own column stack. Wraps at narrow widths instead of forcing the
+   two controls to overlap. */
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Turn 10c: the password field's value is mono, not body — three separate
+   occurrences in the design file (mobile, and both fields on desktop), a
+   consistent choice rather than a one-off. Applied as a modifier on the
+   `<input>` itself since Field.module.css's default is var(--font-body). */
+.monoInput {
+  font-family: var(--font-mono);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.success {
+  color: var(--color-success);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+}
+
+/* A navigational <Link> that reads as a button (Button.tsx only renders a
+   <button>, which can't carry an href) — same shape/weight as Button, plus
+   the text-decoration reset every plain-text anchor needs in this app.
+   Shared here because both the cold-start empty state (/app) and the
+   focus view's relationship actions (/person/[id]) need it. */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 2px solid transparent;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.linkButton:active {
+  transform: translateY(1px);
+}
+
+.linkButtonPrimary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkButtonPrimary:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+}
+
+/* the thicker default border drops to the inline radius once it's only
+   1px — matches Button.module.css's .quiet.submit. */
+.linkButtonQuiet {
+  background: transparent;
+  border-width: 1px;
+  border-color: var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .linkButtonQuiet:hover {
+    background: var(--color-bg-sunken);
+  }
+}
+
+/* Tier 2 (inline, 40px) for a link-button that isn't a screen's primary next
+   step — e.g. an EmptyState's lone action inside its own panel, not a form
+   submit. Combine with .linkButton plus a fill variant, same as Button's
+   size prop (Button.module.css's .inline). */
+.linkButtonInline {
+  min-height: var(--control-height-inline);
+  padding: 0 14px;
+  border-width: 1px;
+  border-radius: var(--radius-md);
+  font-size: 1rem; /* 16px */
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Role change beside removal: both are curator actions on the same person, and
+   splitting them across rows would suggest they are unrelated. */
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Present for a screen reader, absent from the page. A button reading only
+   "Make curator" is ambiguous in a table of several people. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

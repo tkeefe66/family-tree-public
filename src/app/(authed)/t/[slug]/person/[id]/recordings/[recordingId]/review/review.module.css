@@ -1,0 +1,131 @@
+/* Review screen: a status line (the "group bar"), then one card per
+   suggestion. Cards mirror PersonCardTile's raised-paper treatment; the
+   resolved/accepted/rejected tags mirror ShareLink's pill-on-sunken-paper
+   language rather than inventing a third visual system. */
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.summary {
+  font-family: var(--font-mono);
+  font-size: 1rem; /* 16px — figures relax below the 18px floor, same as
+                       every other date/count readout in this app */
+  color: var(--color-text-secondary);
+}
+
+.empty {
+  padding: var(--space-6) var(--space-5);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.status {
+  padding: var(--space-6) var(--space-5);
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+/* ---- FAILED state ---- */
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-tint);
+}
+
+.failed p[role='alert'] {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}
+
+.failedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---- suggestion cards ---- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-sm);
+}
+
+.resolved {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-color: var(--color-border);
+  background: var(--color-bg-sunken);
+  box-shadow: none;
+}
+
+.value {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.editBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.actionError {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}
+
+/* Pills, same family as ShareLink's .action treatment: a bordered tag on
+   the resolved-card's sunken paper rather than a filled badge. */
+.acceptedTag,
+.rejectedTag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.acceptedTag {
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  background: var(--color-bg-raised);
+}
+
+.rejectedTag {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-raised);
+}

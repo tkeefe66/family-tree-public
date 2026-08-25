@@ -1,0 +1,115 @@
+/*
+ * Design tokens for the family tree app.
+ *
+ * Direction: harbour blue on warm paper — a family record kept in fountain
+ * pen ink, retuned from an ivory + ink-teal system to a warmer paper with a
+ * single navy-blue accent. A restrained serif is still reserved for page
+ * titles, a humanist sans (Atkinson Hyperlegible — designed for low-vision
+ * legibility) still carries everything the reader actually has to read, and
+ * a mono face (IBM Plex Mono) now carries dates, figures and uppercase
+ * micro-labels. The audience is a family, including elderly relatives on
+ * phones, so every size and target here is generous on purpose: 18px is the
+ * floor, not the default — dates in mono are the one deliberate relaxation,
+ * since figures stay unambiguous smaller.
+ *
+ * Every module.css in src/app/ui and every page it styles must consume these
+ * custom properties rather than hardcoding colors or spacing.
+ */
+
+:root {
+  /* ---- color: warm paper surface, single harbour-blue accent ---- */
+  --color-bg: #f7f4ee;
+  --color-bg-raised: #fffefa;
+  --color-bg-sunken: #ece7dc;
+  --color-border: #ded8ca;
+  --color-border-strong: #bdb4a4;
+
+  --color-text: #221f1e;
+  --color-text-secondary: #67615c;
+  /* matches --color-bg-raised, not pure white — warmer against the accent */
+  --color-text-on-accent: #fffefa;
+
+  --color-accent: #2f4d80;
+  --color-accent-hover: #233c66;
+  --color-accent-tint: #e3e9f4;
+
+  --color-danger: #a23b2e;
+  --color-danger-hover: #832f25;
+  --color-danger-tint: #f7e6e2;
+
+  --color-success: #3e6b4f;
+
+  --color-focus-ring: var(--color-accent);
+  --shadow-sm: 0 1px 2px rgba(34, 31, 30, 0.08); /* raised */
+  --shadow-md: 0 8px 28px rgba(34, 31, 30, 0.18); /* overlay */
+
+  /* ---- type ---- */
+  --font-body: var(--font-atkinson), 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-source-serif), 'Source Serif 4', Georgia, serif;
+  --font-mono: var(--font-ibm-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* 18px is the floor everywhere in this app — nothing reads smaller,
+     except dates in mono, which relax to 16–17px. */
+  --font-size-body: 1.125rem; /* 18px */
+  --font-size-md: 1.25rem; /* 20px */
+  --font-size-lg: 1.5rem; /* 24px */
+  --font-size-xl: 2rem; /* 32px */
+  --font-size-display: 2.5rem; /* 40px */
+
+  --line-height-tight: 1.25;
+  --line-height-body: 1.55;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+
+  /* ---- space (4px unit) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* ---- shape ---- */
+  --radius-sm: 8px; /* panel list rows, row actions */
+  --radius-md: 10px; /* inline controls */
+  --radius-lg: 14px; /* cards, inputs, form submits */
+  --radius-xl: 22px; /* outer frames */
+  --radius-full: 999px; /* pills */
+
+  /* every tappable control clears the 44px accessibility floor with room
+     to spare */
+  --control-height: 3rem; /* 48px — tier 1: the button that submits a form */
+  --control-height-inline: 2.5rem; /* 40px — tier 2: a card's action row */
+  --control-height-row: 2rem; /* 32px — tier 3: inside a table row or banner */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1b19;
+    --color-bg-raised: #262421;
+    --color-bg-sunken: #141311;
+    --color-border: #423e39;
+    --color-border-strong: #5b554d;
+
+    --color-text: #f2ece2;
+    --color-text-secondary: #bdb3a5;
+    --color-text-on-accent: #141311;
+
+    --color-accent: #9dbfe8;
+    --color-accent-hover: #b4cff5;
+    --color-accent-tint: #22303f;
+
+    --color-danger: #e08b76;
+    --color-danger-hover: #e8a290;
+    --color-danger-tint: #3a241e;
+
+    --color-success: #8fc79e;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}

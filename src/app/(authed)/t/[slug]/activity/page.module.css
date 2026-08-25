@@ -1,0 +1,80 @@
+/* Turn 7e: one bordered container holding every row, same border/radius as
+   authed.module.css's .card/.memberTable. Below .main's own 42rem cap this
+   becomes a stack of individual cards (see the media query at the foot of
+   this file) — same technique as .memberTable's mobile collapse. */
+.list {
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.main {
+  flex: 1 1 auto;
+  min-width: 14rem;
+}
+
+/* The record the row is about, set above the change itself. Heavier than
+   .summary on purpose: scanning this page is "what happened to whom", and
+   the subject is what a reader looks down the column for. */
+.subject {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+}
+
+.summary {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+/* Timestamp + actor: a date, not prose, so it relaxes to mono at 16px —
+   same rule as person/[id]/page.module.css's .summaryFact. */
+.meta {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 1rem; /* 16px */
+}
+
+/* Below .main's own 42rem cap, the container drops its own border and each
+   row becomes its own card with the Undo button beneath the text instead of
+   beside it — same technique as authed.module.css's .memberTable mobile
+   collapse. */
+@media (max-width: 41.99rem) {
+  .list {
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg-raised);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .row:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+}

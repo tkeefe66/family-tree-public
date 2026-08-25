@@ -1,0 +1,187 @@
+/* The one entry point for audio ingest on a person's details page — a CTA
+   button that opens a bottom sheet. Sheet/scrim follow the same "outer
+   frame" shape TakedownDialog.module.css uses for its overlay dialog, but
+   anchored to the bottom of the viewport and rounded only on its top two
+   corners, per the plan's mockup. */
+
+.cta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-height);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-tint);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cta:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.dot {
+  flex: 0 0 auto;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 36, 32, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 32rem;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border-strong);
+  border-bottom: none;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  position: relative;
+}
+
+.handle {
+  align-self: center;
+  width: var(--space-7);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  margin-bottom: var(--space-2);
+}
+
+.closeBtn {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: var(--control-height-inline);
+  height: var(--control-height-inline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeBtn:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-body);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--color-danger-tint);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+}
+
+.micZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) 0;
+}
+
+.micBtn {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.micBtn:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.micBtnActive {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-text-on-accent);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.micBtnActive:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.timer {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.divider {
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.uploadBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-sunken);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.uploadBtn:focus-within { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.status {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: var(--space-4) 0;
+}

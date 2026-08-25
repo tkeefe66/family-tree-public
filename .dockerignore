@@ -1,0 +1,15 @@
+node_modules
+.git
+.next
+.superpowers
+.env
+.env.*
+!.env.example
+.railway
+coverage
+tests
+docs
+public
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store

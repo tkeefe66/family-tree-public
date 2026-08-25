@@ -1,0 +1,37 @@
+/* Mirrors authed.module.css's .memberTable exactly — same design tokens,
+   duplicated rather than imported cross-route-group so the admin panel
+   doesn't couple to (authed)'s stylesheet for one shared shape. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-body);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table th {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  font-weight: var(--font-weight-bold);
+}

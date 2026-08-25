@@ -1,0 +1,40 @@
+/* Sits where authed.module.css's bare .tenantName span used to — same
+   font/size/color so a one-membership reader and a two-membership reader see
+   the same visual weight in the header, just one as text and one as links. */
+.switcher {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li + li::before {
+  content: '/';
+  margin-right: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.list a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list a:hover {
+    color: var(--color-accent);
+  }
+}
+
+.current {
+  color: var(--color-text);
+}

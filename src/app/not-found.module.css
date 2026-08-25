@@ -1,0 +1,28 @@
+/* No shell here — reached before any layout can resolve a membership (an
+   unmatched URL) or by a deliberate notFound() refusal, so there is no
+   header or nav to inherit from. 40rem is a reading-width cap with no
+   matching token, same as error.module.css's identical rule. */
+.main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+/* Turn 9d's "Back to the tree" — a plain accent link, matching
+   error.module.css's .link and invite/accept's .notMe. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--color-accent);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-accent-hover);
+  }
+}

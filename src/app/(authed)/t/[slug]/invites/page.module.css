@@ -1,0 +1,249 @@
+/* The one page in the app that outgrew the 42rem reading measure on .main.
+   Six columns and two row actions need about 1130px; .main gives 672px and is
+   deliberately narrow — large type for an older reader is the whole point of
+   it, so widening it globally would be the wrong trade for every other page.
+   This breaks just this table out of it, up to a limit, and collapses back to
+   .main's own width on any screen too narrow to benefit.
+
+   The cap was 64rem while "Invited by" was a curator-only column. It is now
+   rendered for everyone, which is what pushed the actions column past the
+   right edge at 1280 — measured, not guessed. Below roughly 1160px the table
+   still exceeds the cap and .scroller takes over, which above 900px is the
+   documented behaviour; under 900px the card layout at the foot of this file
+   replaces the table outright.
+   `50%` is half the parent's content box, which is what the translate undoes. */
+.wide {
+  width: min(76rem, calc(100vw - var(--space-5) * 2));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.table {
+  width: 100%;
+  /* With `width: 100%` alone the table never overflows — it squeezes instead,
+     and .scroller below has nothing to scroll. Adding a second action per row
+     was enough to collapse the email column to one character per line, inside
+     a box built to scroll rather than squeeze. `max-content` is the width the
+     columns actually need, so the table takes it and the scroller does its
+     job; .email's cap below is what stops one long address setting it. */
+  min-width: max-content;
+  border-collapse: collapse;
+  background: var(--color-bg-raised);
+  /* 2px + radius-lg, matching authed.module.css's .memberTable/.card — the
+     other "table as a card-bordered container" on this route. */
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-body);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table th {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Email addresses and long names have no spaces to wrap at, and this table
+   already has up to six columns on a phone-width screen. */
+.email {
+  overflow-wrap: anywhere;
+  /* Bounds what max-content on .table can ask for: without it one long address
+     — which has no spaces to break at — widens the whole table by its full
+     length instead of wrapping. */
+  max-width: 20rem;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.875rem; /* 30px, turn 7c's status pill */
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+.live {
+  background: var(--color-accent-tint);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Turn 7c draws this pill with a light green fill (#e6efe8), but the token
+   table defines no success-tint for either theme — only a flat --color-success.
+   Reusing --color-bg-sunken (the same neutral fill .inert uses) and relying on
+   the border+text to carry the hue keeps this on tokens instead of inventing a
+   one-off color the design system never named. */
+.done {
+  background: var(--color-bg-sunken);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.inert {
+  background: var(--color-bg-sunken);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-secondary);
+}
+
+/* Two actions per live row, stacked rather than side by side: this column
+   competes with the email address for width, and a stack is only as wide as
+   the wider of the two buttons. */
+.rowActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* "New link" and "Cancel" are two words and one; letting either wrap makes the
+   column negotiate for width against the email address, which it wins. */
+.rowActions button {
+  white-space: nowrap;
+}
+
+/* Six columns do not fit on a phone; let the table scroll sideways inside its
+   own box rather than forcing the whole page to scroll horizontally. */
+.scroller {
+  overflow-x: auto;
+  /* The breakout above rounds to fractional pixels at some widths, which is
+     enough to make this box report a scrollable overflow it does not have and
+     paint a scrollbar under a table that fits. */
+  overflow-y: hidden;
+}
+
+/* The action column needs a header for screen readers walking the table, but
+   a visible "Actions" label above a mostly-empty column is noise. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* Labels that only exist in the stacked layout below. Real DOM text, not
+   `content: attr(data-label)`: turning the table into blocks drops its
+   semantics from the accessibility tree, and generated content is announced
+   inconsistently across screen readers — so the header each value belongs to
+   has to be a node, not a pseudo-element.
+   Typographically these are README's micro-labels: mono, 13–15px, 0.08em
+   tracking, uppercase — "Sent to" is one of the README's own named examples. */
+.cellLabel {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem; /* 13px */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Below the app's 900px breakpoint the table becomes one card per invite.
+   Not cosmetic: with six columns and two row actions the actions sat roughly
+   700px off-screen inside .scroller on a 390px phone, so "New link" — the only
+   way to recover a lost invite link — was unreachable without discovering that
+   the table scrolls sideways. Verified at 390 and 768 with the viewport run in
+   docs/QA-invites.md. */
+@media (max-width: 899px) {
+  /* The desktop breakout is a desktop-only trick; at this width it resolves to
+     .main's own width anyway, so undo it rather than leave it computing. */
+  .wide {
+    width: auto;
+    margin-left: 0;
+    transform: none;
+  }
+
+  .scroller {
+    overflow-x: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: auto;
+  }
+
+  .table {
+    min-width: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  /* The header row is redundant once every value carries its own label. */
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    margin-bottom: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg-raised);
+    /* 2px + radius-lg: this row is now a card, same border weight and
+       radius as .table's own desktop container and authed.module.css's
+       .card/.memberTable. */
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .table td {
+    padding: 0 0 var(--space-3) 0;
+    border-bottom: none;
+  }
+
+  .table td:last-child {
+    padding-bottom: 0;
+  }
+
+  /* An empty actions cell on a row nobody can act on would otherwise leave a
+     gap that reads as something failing to load. */
+  .table td:empty {
+    display: none;
+  }
+
+  .cellLabel {
+    display: block;
+    color: var(--color-text-secondary);
+  }
+
+  .email {
+    max-width: none;
+  }
+
+  /* Side by side here: a card is full width, so the two actions fit on one
+     line and stacking them would just make the card taller. */
+  .rowActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

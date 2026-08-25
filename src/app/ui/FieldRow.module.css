@@ -1,0 +1,14 @@
+/* The gap is --space-5, the same gap both create forms already put between
+   their fields. That is what makes a stacked row on a phone identical to the
+   fields not being wrapped at all, rather than merely similar. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

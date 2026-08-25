@@ -1,0 +1,81 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* The picker has a fixed native content width that can't shrink. On a
+     narrow container it won't fit beside the text input, so let it wrap to
+     its own line instead of overflowing the row. flex-basis below (not
+     flex-grow) drives this: it only changes the wrap threshold, not the
+     rendered width once the row is wide enough for both. */
+  flex-wrap: wrap;
+}
+
+.row .input {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+/* Secondary affordance: assists the text field, never competes with it.
+   No name attribute — it is never itself the submitted value. */
+.picker {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+}
+
+.picker:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.hint {
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+/* Reserve the line's height whether or not there's preview text yet, so
+   typing doesn't shove the rest of the form around. A date is a figure, so
+   it takes the mono face and drops to 16px — the one relaxation of the 18px
+   reading floor, since figures stay unambiguous smaller. */
+.preview {
+  min-height: 1.55em;
+  font-family: var(--font-mono);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-regular);
+  color: var(--color-accent);
+}

@@ -1,0 +1,136 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-style: solid;
+  font-family: var(--font-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Pressed feedback needs to be obvious for this audience, not a subtle
+   opacity shift. */
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* ---- tiers: control height, type scale, border weight and radius ---- */
+
+.submit {
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border-width: 2px;
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-body);
+}
+
+.inline {
+  min-height: var(--control-height-inline);
+  padding: 0 14px;
+  border-width: 1px;
+  border-radius: var(--radius-md);
+  font-size: 1rem; /* 16px */
+}
+
+.row {
+  min-height: var(--control-height-row);
+  padding: 0 10px;
+  border-width: 1px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem; /* 15px */
+}
+
+/* ---- variants: fill and border colour ---- */
+
+.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+}
+
+.primary:active:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.quiet {
+  background: transparent;
+  border-width: 1px;
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+/* the thicker submit-tier border drops back to the inline radius once it's
+   only 1px — a 2px outline at 14px radius reads heavier than the filled
+   buttons next to it */
+.quiet.submit {
+  border-radius: var(--radius-md);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quiet:hover:not(:disabled) {
+    background: var(--color-bg-sunken);
+  }
+}
+
+.quiet:active:not(:disabled) {
+  background: var(--color-bg-sunken);
+}
+
+.danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-text-on-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .danger:hover:not(:disabled) {
+    background: var(--color-danger-hover);
+    border-color: var(--color-danger-hover);
+  }
+}
+
+.danger:active:not(:disabled) {
+  background: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+
+/* Tier 2/3 danger softens to an outline — a filled danger button is reserved
+   for the one real destructive action on its own screen (turn 4a's control
+   guide: "Remove", tier 1, filled). Once a danger control shares a row or a
+   card's action row with lighter-weight actions (turn 4a's tier-2 "Remove
+   access", "Remove from the tree"), it drops its fill and reads as a
+   quieter, still-legible warning rather than the loudest thing on screen. */
+.danger.inline,
+.danger.row {
+  background: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .danger.inline:hover:not(:disabled),
+  .danger.row:hover:not(:disabled) {
+    background: var(--color-danger-tint);
+  }
+}
+
+.danger.inline:active:not(:disabled),
+.danger.row:active:not(:disabled) {
+  background: var(--color-danger-tint);
+}

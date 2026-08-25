@@ -1,0 +1,32 @@
+/* Two submit buttons, not a button and a link: both create the invite, and
+   only the delivery differs. They wrap rather than shrink on a phone. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Turn 10a: "Invite created for…" reads in the page's own ink, not success
+   green — the confirmation is the ShareLink panel and the copy itself, not
+   this line's color. */
+.heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+/* 17px, matching .roleBlurb's precedent for secondary prose beside a
+   heading — the 18px floor is for what a reader must read, not this. */
+.warning {
+  margin: 0;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}

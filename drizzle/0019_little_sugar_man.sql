@@ -1,0 +1,26 @@
+ALTER TABLE "takedown" ADD COLUMN "subject_user_id" uuid;
+-- Purely additive, and deliberately so: a migration reaches production BEFORE
+-- the code that reads it (docs/runbooks/production-migrations.md), so this has
+-- to be safe standing alone. It is — nullable, no default, no backfill, no
+-- index. Existing rows keep NULL, which reads exactly as "we did not record an
+-- account for this takedown", and the masking that consults it simply does not
+-- fire for them. There is no backfill available even in principle for the rows
+-- that predate it: the cascade already deleted the membership those rows would
+-- have to be reconstructed from.
+--
+-- NO FOREIGN KEY to app_user, matching recorded_by and retracted_by on this
+-- same table and revision.changed_by (schema.ts): the fact that an account was
+-- the subject of a takedown has to outlive the account row.
+--
+-- NO GRANT CHANGES NEEDED, and that is the point rather than an omission:
+--   * INSERT on takedown is table-level (bootstrap-db.ts grants
+--     SELECT, INSERT, UPDATE on all tables, and only UPDATE is narrowed), so
+--     a table-level INSERT grant covers this new column automatically — which
+--     is what lets the cascade write it.
+--   * UPDATE was REVOKEd table-wide in 0018 and re-granted as
+--     GRANT UPDATE (retracted_at, retracted_by). A column-level grant names
+--     its columns, so a column added afterwards is NOT covered: app_rw cannot
+--     UPDATE subject_user_id. It is write-once-at-insert by privilege.
+--   * bootstrap-db.ts's re-close block repeats exactly that REVOKE/GRANT pair
+--     by name, so it needs no edit either — verified by reading it, not
+--     assumed.

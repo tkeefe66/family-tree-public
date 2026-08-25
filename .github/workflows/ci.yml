@@ -1,0 +1,45 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Explicit least privilege, and specifically so `Secret scan` works on
+    # dependabot PRs. gitleaks-action enumerates the PR's commits through the
+    # API, which needs pull-requests: read. Workflows triggered by dependabot
+    # get a read-only GITHUB_TOKEN whose scopes come from the repo default, and
+    # with no permissions block here that default did not include the scope --
+    # so the scan failed with 403 on every dependabot PR while tsc, lint and
+    # the whole suite passed. Six of eight open bumps were red for this alone.
+    permissions:
+      contents: read
+      pull-requests: read
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      # fetch-depth: 0 — gitleaks scans the pushed commit RANGE (base^..head).
+      # Under the default shallow clone the base commit's parent is absent, so
+      # the scan aborts with "unknown revision", reports "scanned ~0 bytes",
+      # and still exits non-zero: a red build AND no secret scan at all.
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run db:bootstrap
+        env: { NODE_ENV: test }
+      - run: npm run db:migrate
+        env: { NODE_ENV: test }
+      - run: npm test
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

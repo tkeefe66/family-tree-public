@@ -1,0 +1,48 @@
+/* Card border weight (2px / --radius-lg), matching turn 9d's removed-person
+   banner exactly. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  background: var(--color-danger-tint);
+  border: 2px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+}
+
+.bannerText {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
+}
+
+.bannerNote {
+  width: 100%;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* A card, like authed.module.css's .card — 2px border, --radius-lg — kept
+   dashed rather than solid so it still reads as a caution zone, not just
+   another content card. */
+.dangerZone {
+  padding: var(--space-5);
+  border: 2px dashed var(--color-danger);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-5);
+}
+
+.dangerZoneTitle {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-danger);
+}
+
+.dangerZoneBody {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+}

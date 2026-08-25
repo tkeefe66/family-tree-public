@@ -1,0 +1,55 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+!.env.test
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# superpowers (local SDD tooling, not part of app repo history)
+.superpowers/
+
+# Agent worktrees. Each is a full checkout with its own .git, so `git add -A`
+# in the parent stages it as an embedded gitlink — a commit recording a bare
+# SHA that no clone can resolve. Caught once at 8c2b3ea and amended out.
+.claude/worktrees/
+
+
+# git worktrees for isolated feature work
+/.worktrees

@@ -1,0 +1,13 @@
+/* Confirmation carried from a chained save. Saving someone and being handed a
+   blank form again reads as though nothing happened, so the person you just
+   created is named above the next one. */
+.saved {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-tint);
+  /* Turn 7d: 2px accent border + radius-lg, the same weight as a card. */
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}

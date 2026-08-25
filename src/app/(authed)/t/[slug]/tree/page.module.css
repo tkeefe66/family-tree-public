@@ -1,0 +1,14 @@
+/* Break out of the shell's 42rem reading column. That width is right for forms
+   and for a person's page, and wrong for a chart of a whole family — inside it
+   the canvas was left about 330px once the action panel took its share.
+
+   Applied to the whole page rather than just the chart, so the heading stays
+   aligned with the thing it names. The column is centred, so its own 50% is
+   the viewport centre, and this re-centres a wider block on that without the
+   shared layout having to know. */
+@media (min-width: 900px) {
+  .wide {
+    width: min(100vw - 4rem, 1600px);
+    margin-left: calc(50% - min(50vw - 2rem, 800px));
+  }
+}

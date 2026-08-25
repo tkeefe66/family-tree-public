@@ -1,0 +1,273 @@
+/** Guard: route literals retired by the /t/[slug] migration.
+ *
+ *  Every scanned file is held to RULES, with one escape hatch:
+ *
+ *    ALLOWED — permanent, sanctioned. Each entry carries the reason.
+ *
+ *  BASELINE existed here during the /t/<slug> migration and covered ~26 files;
+ *  it reached zero and was removed (plan Task 10, 2026-08-17). It was
+ *  temporary debt — files the migration had not reached yet — tracked so a
+ *  file's last violation and its entry left the map in the same commit,
+ *  which is what kept it from rotting into a permanent permission slip. Now
+ *  that it is gone, the rules below are absolute: a literal matching any of
+ *  them anywhere outside ALLOWED is a failure, full stop, with no map to file
+ *  it against instead. Three rules: the two RETIRED shapes (bare tenant route,
+ *  bare /app/activity) plus a hand-written /t/<slug> path, because banning only
+ *  what the migration removed leaves the scheme it moved TO unguarded. Each
+ *  rule carries a positive control below — a known-bad and a known-good sample
+ *  — since with BASELINE gone nothing else would notice a regex that stopped
+ *  matching. */
+import { describe, it, expect } from 'vitest'
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const ROOT = path.resolve(__dirname, '..')
+const SCAN_DIR = path.resolve(ROOT, 'src')
+
+type Rule = { id: string; pattern: RegExp; why: string }
+
+const RULES: Rule[] = [
+  {
+    id: 'bare-tenant-route',
+    // A quoted string opening with a tenant-scoped top-level segment.
+    pattern: /['"`]\/(tree|members|invites|person|union)(\/|\?|['"`])/,
+    why: 'Tenant routes live under /t/<slug>/. Build the path with a helper from '
+      + 'src/lib/paths.ts — a hand-written literal that misses the slug 404s on a '
+      + 'redirect and, worse, silently no-ops on revalidatePath.',
+  },
+  {
+    id: 'bare-activity-route',
+    pattern: /['"`]\/app\/activity/,
+    why: 'Activity is tenant-scoped and moved to /t/<slug>/activity. Use '
+      + 'activityPath(slug) from src/lib/paths.ts.',
+  },
+  {
+    id: 'hand-written-tenant-path',
+    // The two rules above ban only the RETIRED literals, which leaves the new
+    // scheme unguarded: a hand-written /t/<slug>/detials matches neither
+    // of them. That is the same silent failure on the other side of the
+    // migration, so it gets its own rule — a quote followed by the /t/ prefix.
+    pattern: /['"`]\/t\//,
+    why: 'A /t/<slug>/... path written by hand reopens exactly what this '
+      + 'migration closed: a typo in the tail names no route, 404s on a '
+      + 'redirect and silently no-ops on revalidatePath, leaving the writer '
+      + 'looking at pre-write data. Build it with a helper from src/lib/paths.ts.',
+  },
+  // /account is deliberately NOT banned: it did not move, so its literals
+  // (e.g. the nav link in (authed)/layout.tsx) still name the route they always did.
+]
+
+const ALLOWED: Record<string, string[]> = {
+  // ALLOWED means "this file is PERMITTED to contain route literals", not
+  // "this file currently contains one" — an entry has no stale-check behind
+  // it, unlike BASELINE, so filing a file here that doesn't actually need the
+  // exemption hides a real future literal forever. paths.ts qualifies: it is
+  // the module whose job is producing these strings, even on a day its output
+  // happens to be unexercised by a hit.
+  //
+  // The bare-route redirect stubs (tree/page.tsx, members/page.tsx, etc.,
+  // added by Task 8) do NOT belong here, and were wrongly added and then
+  // removed in the same task: they pass treePath/membersPath/personPath as
+  // function REFERENCES, never as string literals, so the rule never fires on
+  // them regardless — they need no exemption and get none. Read this comment
+  // before re-adding them.
+  'src/lib/paths.ts': ['bare-tenant-route', 'bare-activity-route', 'hand-written-tenant-path'],
+
+  // error.tsx and not-found.tsx render OUTSIDE any tenant context — a thrown
+  // error or an unmatched URL can happen before a slug is ever known, and
+  // there is no membership lookup to run from either file (not-found.tsx in
+  // particular has no params at all: an arbitrary unmatched path tells it
+  // nothing about who is asking or which tree they meant). Neither file can
+  // ever build a real `/t/<slug>/tree` link, so this is not debt a future
+  // task pays off — there is nothing to convert it TO. Their '/tree' literal
+  // is deliberate and permanent, and it is CORRECT specifically because the
+  // bare-route stub above now exists: '/tree' resolves through
+  // resolveBareRoute to the right tenant (or the chooser) instead of 404ing.
+  // Moved here from BASELINE 2026-08-17 (Task 8 / Ruling K) once that stub
+  // existed to make the literal true rather than merely tolerated.
+  'src/app/error.tsx': ['bare-tenant-route'],
+  'src/app/not-found.tsx': ['bare-tenant-route'],
+}
+
+// Migration debt — generated by scripts/gen-route-baseline.ts, shrinks only.
+//
+// RE-KEYED by the /t/[slug] route move: 20 of these files were `git mv`d, so
+// their entries name the new path. Same files, same violations, same rule ids —
+// nothing was added and nothing was excused. `(authed)/app/page.tsx` keeps its
+// key because the chooser stays put, and `src/app/(authed)/layout.tsx` LEFT the
+// map because the move genuinely cleaned it: its nav moved into
+// t/[slug]/layout.tsx and is built from paths.ts helpers. That is the shrink the
+// map is for, and baselineIsNotStale requires the entry to go in the same commit
+// as the last literal.
+//
+// 2026-08-17, plan Task 6 — 22 entries down to 14. The eight that left are every
+// route-local Server Action file plus add/[relation]/_components/relation.ts:
+// their revalidatePath and redirect targets now come from paths.ts and carry the
+// slug the action was already given. Those went first, ahead of the pages, on
+// purpose. A page's stale link 404s and someone reports it; a stale
+// revalidatePath target names no route, throws nothing, and leaves the writer
+// looking at pre-write data that is indistinguishable from a failed save.
+//
+// relation.ts is in that list because it was a private path module — a
+// nextStepPath() helper composing its own tenant-less literals. The rules above
+// grep for quoted literals, so a call site passing nextStepPath(...) showed the
+// guard nothing at all. Fourteen of this task's targets were hidden the same way
+// behind a local detailsPath(); the guard reported none of them. Read a green
+// run of this file as "no BARE literal", never as "no stale target".
+//
+// What remains is pages and links, which Task 7 owns. Two of them are worth
+// naming because they are silent, not loud: details/page.tsx:120 and
+// activity/page.tsx:10 build the `returnPath` that undo-actions.ts hands
+// straight to revalidatePath. Both are bare today, and both are caught by the
+// rules below — that is why the entries stay.
+// 2026-08-17, plan Task 7 — 14 entries down to 8. Removed: activity/page.tsx,
+// members/page.tsx, TabBar.tsx, person/[id]/details/page.tsx, person/new/
+// page.tsx, union/[id]/page.tsx. Two of those (details/page.tsx and
+// activity/page.tsx) were the silent ones named in the Task 6 comment above —
+// their bare literals were the `returnPath` fed straight to
+// undo-actions.ts's revalidatePath, so the fix there was a live-bug fix, not
+// just debt cleanup: pressing Undo was committing the change and then
+// re-rendering the pre-undo row with no error at all.
+//
+// 2026-08-17, plan Task 8 (Ruling J) — 8 entries down to 3. The three
+// `back={`/person/${id}`}` literals named above as "left for whichever task
+// actually owns that file" turned out to be this one's to own after all —
+// controller ruling, not a scope creep: all three had `slug` already in
+// scope from their own params, so the fix was `personPath(slug, id)`, same
+// shape as every other conversion in this map's history. Converted:
+// add/[relation]/page.tsx, invite/page.tsx, married-name/page.tsx.
+//
+// Also this task (Ruling K): 'error.tsx' and 'not-found.tsx' left this map
+// for ALLOWED, not for a clean file — see ALLOWED's comment on those two
+// entries for why that split is correct rather than a loophole.
+//
+// 2026-08-17, plan Task 9 — 3 entries down to 2. '(authed)/app/page.tsx' is
+// the chooser this task rewrites: it no longer redirects to a bare '/tree' at
+// all (the single-membership case now calls treePath() on a real slug, and
+// the new 2+ case builds every link through ROUTE_FOR, itself built from
+// treePath/membersPath/invitesPath — see that file's comment on ROUTE_FOR for
+// why, which is Ruling M, not tidiness).
+//
+// What remained after Task 9 was judged, not swept, and left in BASELINE on
+// purpose:
+//   - 'src/app/page.tsx' redirected signed-in visitors to '/tree' before any
+//     tenant was known. It COULD be rewritten to call
+//     resolveBareRoute(user.id, treePath) directly instead of bouncing
+//     through the bare-route stub — it already calls getCurrentUser() and has
+//     a user id in hand, so nothing blocked it from building a real slug
+//     path. That made it debt, not policy, by the same test Ruling K applies
+//     to actions.ts below.
+//   - 'invite/accept/_components/actions.ts' redirected to '/tree' in
+//     completeOpenAccept, AFTER acceptOpenInvite had just inserted a
+//     membership row for this user in a specific tenant. That tenant was
+//     recoverable — same reasoning as page.tsx, this was debt, not a file
+//     that structurally cannot know its tenant.
+//
+// 2026-08-17, plan Task 10 (Ruling N) — both converted, not swept: page.tsx
+// now calls resolveBareRoute(user.id, treePath) directly; acceptOpenInvite
+// now returns the slug of the tenant it just inserted a membership into, and
+// completeOpenAccept redirects to treePath(slug) with it. 2 entries down to
+// 0. BASELINE is deleted below rather than left as `{}` — see the header
+// comment for why an empty map is worse than no map.
+
+function sourceFiles(): string[] {
+  const out: string[] = []
+  const walk = (dir: string) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name)
+      if (e.isDirectory()) walk(full)
+      else if (/\.(ts|tsx)$/.test(e.name)) out.push(path.relative(ROOT, full))
+    }
+  }
+  walk(SCAN_DIR)
+  return out.sort()
+}
+
+/** Blank whole-line and block comments so prose *explaining* the retired
+ *  pattern does not trip the guard — migrations write a lot of that prose.
+ *  Blanked, not removed, so reported line numbers stay accurate. A trailing
+ *  comment on a line of live code is still scanned: that errs toward catching
+ *  a violation rather than excusing one. */
+function stripComments(src: string): string[] {
+  let inBlock = false
+  return src.split('\n').map((line) => {
+    const t = line.trim()
+    if (inBlock) {
+      if (t.includes('*/')) inBlock = false
+      return ''
+    }
+    if (t.startsWith('/*')) {
+      if (!t.includes('*/')) inBlock = true
+      return ''
+    }
+    if (t.startsWith('//') || t.startsWith('*')) return ''
+    return line
+  })
+}
+
+const FILES = sourceFiles()
+
+function scan(): Record<string, string[]> {
+  const hits: Record<string, string[]> = Object.fromEntries(RULES.map((r) => [r.id, []]))
+  for (const rel of FILES) {
+    const lines = stripComments(readFileSync(path.join(ROOT, rel), 'utf8'))
+    for (const rule of RULES) {
+      if (ALLOWED[rel]?.includes(rule.id)) continue
+      lines.forEach((line, i) => {
+        if (rule.pattern.test(line)) hits[rule.id].push(`${rel}:${i + 1}  ${line.trim()}`)
+      })
+    }
+  }
+  return hits
+}
+
+const FOUND = scan()
+
+/** Positive control, one per rule. An empty hits array looks identical whether
+ *  the code is clean or the rule's regex has quietly stopped matching anything
+ *  — a renamed capture group, an over-escaped slash, a pattern narrowed during
+ *  a refactor. BASELINE used to catch that for free (it had to shrink, so a
+ *  dead rule surfaced as an entry that would not clear); with it retired, these
+ *  samples are the only thing standing between a broken pattern and a guard
+ *  that passes forever on nothing. The good samples are the real, correct form
+ *  of the same call, so a rule that is merely over-broad fails here too. */
+const SAMPLES: Record<string, { bad: string; good: string }> = {
+  'bare-tenant-route': {
+    bad: `redirect('/tree')`,
+    good: 'redirect(treePath(slug))',
+  },
+  'bare-activity-route': {
+    bad: `revalidatePath('/app/activity')`,
+    good: 'revalidatePath(activityPath(slug))',
+  },
+  'hand-written-tenant-path': {
+    bad: 'revalidatePath(`/t/${slug}/details`)',
+    good: 'revalidatePath(personDetailsPath(slug, id))',
+  },
+}
+
+describe('route literals', () => {
+  // A refactor that renames or moves src/ must not silently turn every rule
+  // below into a no-op that passes on zero files.
+  it('the guard is armed', () => {
+    expect(FILES.length).toBeGreaterThan(100)
+  })
+
+  // Guards the control itself: a rule added without a sample would otherwise
+  // reintroduce exactly the blind spot the samples exist to close.
+  it('every rule carries a positive control', () => {
+    expect(Object.keys(SAMPLES).sort()).toEqual(RULES.map((r) => r.id).sort())
+  })
+
+  for (const rule of RULES) {
+    it(`no violations: ${rule.id}`, () => {
+      expect(FOUND[rule.id], `\n${rule.why}\n\n${FOUND[rule.id].join('\n')}\n`).toEqual([])
+    })
+
+    it(`sanity check: ${rule.id} still matches a bad line and spares a good one`, () => {
+      const sample = SAMPLES[rule.id]
+      expect(rule.pattern.test(sample.bad), `${rule.id} no longer matches ${sample.bad}`).toBe(true)
+      expect(rule.pattern.test(sample.good), `${rule.id} wrongly matches ${sample.good}`).toBe(false)
+    })
+  }
+})

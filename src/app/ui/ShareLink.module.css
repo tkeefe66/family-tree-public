@@ -1,0 +1,105 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.label {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+/* A readonly input rather than a <code> block: it can be focused, selected
+   with one tap and read by a screen reader as a value, which a styled span
+   cannot. Monospace so a reader can tell an l from a 1 while checking it. */
+.value {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  /* A token is a figure a reader has to tell apart character by character —
+     the same reason DateField's preview and every date on the page use the
+     app's mono face rather than a bare system stack. */
+  font-family: var(--font-mono);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  /* Tokens are long and have no spaces; scrolling the field beats a box that
+     grows past the width of a phone. */
+  overflow-x: auto;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* sms: and mailto: are navigations, so they are anchors, not buttons — but
+   they sit in a row of buttons and must not read as a different kind of
+   control. Matches .quiet in Button.module.css; the two size modifiers
+   below mirror Button's `size` prop, since an <a> can't use the component. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: var(--color-bg-sunken);
+  }
+}
+
+.action:active {
+  background: var(--color-bg-sunken);
+  transform: translateY(1px);
+}
+
+/* Tier 1 (submit, 48px) — this component's default context: InviteForm's own
+   page, where Copy/Text it/Email it/Share are the page's own next actions. */
+.submit {
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  font-size: var(--font-size-body);
+}
+
+/* Tier 2 (inline, 40px) — inside NewLinkButton's reissue dialog, a card's
+   action row rather than a page's primary next step. */
+.inline {
+  min-height: var(--control-height-inline);
+  padding: 0 14px;
+  font-size: 1rem; /* 16px */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    background: var(--color-bg-raised);
+  }
+}
+
+.action:active {
+  background: var(--color-bg-raised);
+  transform: translateY(1px);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}

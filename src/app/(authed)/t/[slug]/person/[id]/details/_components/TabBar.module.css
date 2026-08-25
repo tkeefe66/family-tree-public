@@ -1,0 +1,38 @@
+.bar {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: 2px solid var(--color-border);
+  margin-bottom: var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  /* At 390px with the app's 18px floor about three labels fit. The mask is
+     what tells the reader there are more — labels never shrink, because the
+     font floor is not negotiable on this page. */
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+}
+
+@media (min-width: 900px) {
+  .bar { overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* Inactive tabs read at full ink strength, not muted — every nav mock (5b,
+   5c, 8a–8c, 9c, 11a–13f) draws an inactive tab in --color-text, reserving
+   --color-text-secondary for genuinely secondary content (hints, captions),
+   not "the tab you're not on". */
+.tab {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  padding: var(--space-3) var(--space-1);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.active { color: var(--color-accent); box-shadow: inset 0 -3px 0 var(--color-accent); }
+
+.tab:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.count { color: var(--color-text-secondary); font-weight: var(--font-weight-regular); margin-left: var(--space-2); }

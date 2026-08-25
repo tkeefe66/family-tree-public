@@ -1,0 +1,429 @@
+/*
+ * Styles for the Info, Personality, Stories and Contacts panels. Info is a
+ * list of labelled rows, not a form; Personality/Stories share one
+ * prompt-grouped layout since MemoriesPanel serves both tabs; Contacts
+ * (Task 7) reuses Info's row classes (.rows/.row/.rowLabel/.rowValue/
+ * .plainValue/.pill/.empty) rather than a fourth stylesheet — a masked
+ * contact value is a labelled row like any Info fact, and the "restricted"
+ * marker is the same .pill Info's "not certain" flag already uses. The
+ * disclosure pair `.invite` / `.addBody` is defined once, under Memories,
+ * and used by Info's two add forms as well — one look for "here is where you
+ * add something", wherever the reader meets it. Task 8's per-row Edit
+ * disclosure reuses Info's own `.rowEdit` / `.rowEditBody`; its Remove form
+ * reuses Memories' `.removeForm`. `.addContactSlot` (below, Contacts section)
+ * is the only class this task added.
+ */
+
+/* Present for a screen reader, absent from the page — same rule and same
+   definition as authed.module.css's .srOnly, duplicated rather than imported
+   because a CSS module can't share a class across files and this file needs
+   its own section-specific children anyway. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Info ---- */
+
+/* The whole Info tab (every group) sits inside one bordered card — turn 5b/
+   8c/13b's canonical look: a single 2px-bordered surface, group boundaries
+   marked by a mono sunken bar rather than by gaps between free-floating
+   sections. ContactsPanel (no groups of its own) reuses this same class to
+   wrap its row list, matching turn 5c. */
+.infoCard {
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* A section divider inside the card, not a page heading — IBM Plex Mono
+   uppercase micro-label on a sunken bar (turn 5b/8c/13b), matching the
+   README's "micro-labels are mono, not prose" rule. Replaces the earlier
+   serif h3 treatment, which read as page-level heading weight for what is
+   really a row grouping inside one card. */
+.groupHeading {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-sunken);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 14px; /* turn 5b/8c/13b's group-bar label size; no token sits at 14px */
+  font-weight: var(--font-weight-regular);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  /* Lighter than the group bar's rule (--color-border) on purpose — turn 5b/
+     8c draw row hairlines in the sunken tone and reserve the stronger border
+     for the bar that separates one group from the next. */
+  border-bottom: 1px solid var(--color-bg-sunken);
+}
+
+/* The truly last row in the card loses its rule — the card's own 2px border
+   closes the list off, so a trailing hairline right against it would be a
+   redundant line. Two cases, kept separate rather than one blanket
+   `.rows > .row:last-child`: that used to strip the border off EVERY group's
+   last row, which reads wrong once groups share one card (an inner group's
+   last row should still separate it from the next group's bar). Contacts has
+   no groups, so `.infoCard > .rows` (a direct child) only ever matches there;
+   Info's `.rows` sits one level deeper, inside `.group`, so only its actual
+   last group matches the second selector. */
+.infoCard > .rows > .row:last-child,
+.group:last-of-type .rows > .row:last-child {
+  border-bottom: none;
+}
+
+.rowLabel {
+  flex: 0 0 8rem;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-body);
+}
+
+.rowValue {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* The same quiet italic as .empty, but it is a real link to the "+ Add
+   information" disclosure — the copy says "add it", so it has to do that.
+   Underlined on hover/focus only: a column of permanently underlined
+   invitations would read as a to-do list, which is the tone this tab exists
+   to get away from. */
+.emptyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--color-text-secondary);
+  font-style: italic;
+  font-size: var(--font-size-body);
+  text-decoration: none;
+}
+
+.emptyLink:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.emptyLink:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.rowEdit {
+  display: block;
+}
+
+/* "The row's value IS the control" (turn 13a): opening the disclosure pops
+   that one row out of the flat list into its own bordered card — the same
+   treatment the standalone add/edit forms below use — so the reader can see
+   exactly which row they are now editing. Closed, a row stays a plain line
+   inside the shared .infoCard; nothing renders here until [open]. Shared with
+   the four "+ Add …" disclosures and Memories' per-entry edit, which set the
+   same rule on their own class name. */
+.rowEdit[open],
+.addFactSlot[open],
+.addNameSlot[open],
+.addContactSlot[open],
+.addDisclosure[open] {
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+/* Shared by the disclosure's <summary> and, on a removed person (no edit form
+   behind it), the plain <span> that replaces it — same line, same spacing,
+   only one of them clickable. */
+.rowSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}
+
+/* Only the actual, clickable <summary> gets the "this is a control" look
+   (turn 13a/13b: the value itself reads as a link) — FactSummary reuses this
+   same class for a removed person's inert <span>, which must stay plain
+   text, so the affordance is scoped to the summary element, not the class. */
+summary.rowSummary {
+  cursor: pointer;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The open row's own header bar — sunken, like a group heading, but scoped
+   to this one row rather than the whole group (turn 13a's "Fact row, open"). */
+.rowEdit[open] > summary.rowSummary {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-sunken);
+}
+
+.rowEdit[open] > .invite,
+.addFactSlot[open] > .invite,
+.addNameSlot[open] > .invite,
+.addContactSlot[open] > .invite,
+.addDisclosure[open] > .invite {
+  padding: 0 var(--space-4);
+}
+
+.rowSummary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.rowDetail {
+  color: var(--color-text-secondary);
+}
+
+.rowEditBody,
+.addBody {
+  padding: var(--space-4);
+  background: var(--color-bg-raised);
+  border-top: 1px solid var(--color-border);
+}
+
+/* A row whose value has no fact/event behind it to edit in place (names,
+   marital status without an override control open) — plain text plus,
+   where one applies, a sibling action button. Not a <details>: there is
+   nothing to disclose. */
+.plainValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}
+
+/* The "not certain" / "not recorded" pill shared by Info rows and Memory
+   entries — a quiet flag, not an error, so it borrows the sunken surface
+   rather than the danger tint. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  /* A badge, not a link — without this it would inherit the underline a
+     clickable .rowSummary draws under its whole line (CSS underlines a
+     parent draws run beneath inline descendants unless a child opts out). */
+  text-decoration: none;
+}
+
+/* A plain continuation line under the primary value (turn 5b/8c: "also
+   recorded: 1931–1955 · Cork" sits directly under the preferred date/place,
+   no indent or rule of its own) — not a callout, so it carries no left
+   border; the record it names already stands out by being the FIRST line in
+   the column. */
+.alsoRecorded {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.alsoRecorded li {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.addFactSlot,
+.addNameSlot {
+  margin-top: var(--space-4);
+}
+
+/* "Make this the preferred record" / "Not certain about this" and similar —
+   every checkbox row in this subtree (AddFactForm, EditFactForm, AddNameForm,
+   MemoryForm). The checkbox itself is the shared src/app/ui/Checkbox
+   component; this is just the row layout around it. Lives here rather than
+   in authed.module.css because these forms already render inside a
+   disclosure this file styles, and every other Info/Memories control class
+   is here too. */
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem; /* 44px, matches UnionForm's row height for this control */
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}
+
+/* ---- Memories (Personality / Stories) ---- */
+
+.promptGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.promptGroup:last-of-type {
+  border-bottom: none;
+}
+
+.prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+/* Each memory is its own bordered card (turn 5c/13c), not a flat row —
+   .promptGroup's gap (above) does the spacing a border-bottom used to. */
+.entry {
+  padding: var(--space-4);
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.entryTitle {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+.audioNote {
+  color: var(--color-text-secondary);
+  font-style: italic;
+  margin: 0 0 var(--space-2);
+}
+
+.entryBody {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  white-space: pre-wrap;
+  margin: 0 0 var(--space-2);
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.entryEdit {
+  margin-top: var(--space-2);
+}
+
+/* Smaller and lighter than .invite — turn 13c's per-entry "Edit" is a
+   secondary action riding along an already-boxed entry, not the group-level
+   invitation to add something new. Left un-boxed on open (unlike .rowEdit):
+   the entry is already its own card, and nesting a second border inside it
+   would double up the chrome turn 11b never shows. */
+.entryEditSummary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.entryEditSummary:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.entryEditBody {
+  padding: var(--space-4);
+  margin-top: var(--space-2);
+  background: var(--color-bg-sunken);
+  border-radius: var(--radius-md);
+}
+
+/* The remove sub-form sits inside the same card as the edit form it follows
+   (turn 9c/11b: "Remove this contact detail" / "Remove this memory" sit
+   below "Save changes", separated by a rule, not a gap) — used inside both
+   .rowEditBody (white card) and .entryEditBody (sunken inset); a divider
+   reads fine on either. */
+.removeForm {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.addDisclosure {
+  margin-top: var(--space-2);
+}
+
+/* The shared "here is where you add something" trigger — bold and underlined
+   so it reads as a link rather than a caption (turn 13b/13c: "+ Add a name",
+   "Add another", "Nobody's written one down yet. Add the first" are all
+   bold, most also underlined). */
+.invite {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.invite:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .row {
+    align-items: baseline;
+  }
+}
+
+/* ---- Contacts (Task 8) ---- */
+
+/* Same shape and spacing as .addFactSlot / .addNameSlot — the panel-level
+   "+ Add a contact detail" disclosure sits below the row list the same way
+   those two sit below theirs. A distinct class rather than reusing one of
+   them: those two are scoped to Info's own layout in the comment above this
+   file's Info section, and Contacts is a different panel with its own
+   section here. */
+.addContactSlot {
+  margin-top: var(--space-4);
+}

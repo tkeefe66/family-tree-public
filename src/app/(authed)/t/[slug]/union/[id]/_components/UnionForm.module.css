@@ -1,0 +1,46 @@
+/* Turn 9a: the Marriage and Divorce sections are their own bordered group
+   inside the card the page already draws — a nested surface one step below
+   .card's raised background, not a second card. */
+.fieldset {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* README's micro-label spec — mono, 13–15px, 0.08em tracking, uppercase —
+   the same treatment invites/page.module.css's .cellLabel uses. */
+.legend {
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.875rem; /* 14px */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* The plain-prose asides in each section ("Recording a divorce also marks
+   this marriage as ended.") and the two notes that follow the checkbox. 17px
+   matches .roleBlurb's precedent for secondary prose next to a heading — the
+   18px floor is for what a reader must read, not this. */
+.hint {
+  margin: 0;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
+/* The checkbox itself is the shared src/app/ui/Checkbox component; this is
+   just the row layout around it. */
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem; /* 44px, turn 9a's row height for this control */
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+}

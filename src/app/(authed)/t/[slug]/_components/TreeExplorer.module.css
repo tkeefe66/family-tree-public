@@ -1,0 +1,165 @@
+/*
+ * Chart and panel. Side by side once there is room; stacked on a phone, where
+ * the panel sticks to the bottom of the viewport so the actions stay reachable
+ * however far you have scrolled the chart.
+ */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.chart {
+  min-width: 0;
+  flex: 1;
+}
+
+.panel {
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* On a phone the panel follows you down the page rather than sitting below a
+   70vh chart where it would be off-screen exactly when you need it. */
+@media (max-width: 899px) {
+  .panel {
+    position: sticky;
+    bottom: var(--space-3);
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .panel {
+    flex: 0 0 17rem;
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.dates {
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 1rem; /* 16px — dates relax below the 18px body floor */
+  color: var(--color-text-secondary);
+}
+
+.hint {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.group {
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem; /* 15px — top of the 13–15px micro-label range */
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+/* Panel list rows — a fourth shape, not a control tier: 48px tall, 1px
+   border, 8px radius, regular weight. They are list items describing or
+   acting on the one selected record, not buttons, which is why they read
+   quieter than the "Add a relative" pills below. */
+.action,
+.primary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .primary:hover { background: var(--color-accent-hover); }
+}
+
+.action:focus-visible,
+.primary:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* "Add a relative" is a card's action row — tier 2, 40px, bold, wrapping
+   pills — not more panel list rows. Kept as its own wrapper (rather than
+   flex-wrap on .actions itself) so the list rows above it stay one-per-line
+   while these wrap two-or-three across. */
+.relatives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.relativeAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-inline);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: 1rem; /* 16px */
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .relativeAction:hover { border-color: var(--color-accent); color: var(--color-accent); }
+}
+
+.relativeAction:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The chosen card, marked in the chart so the panel and the picture agree
+   about who is selected. Ring rather than fill: the focus person already owns
+   the tinted treatment, and two meanings on one colour would collide. */
+.selectedCard {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}

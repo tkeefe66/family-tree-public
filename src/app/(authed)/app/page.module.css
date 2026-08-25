@@ -1,0 +1,65 @@
+/* AppHomePage renders these two states when membership count isn't exactly
+   one — several trees to pick between (turn 7f "Two or more trees"), or a
+   pending open invite to finish joining (turn 7f "Open invite, signed in").
+   A local box rather than authed.module.css's shared `.card`: that class
+   greytones any direct-child <p>, which the invite text below must not be. */
+.panel {
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.inviteText {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* The tree-chooser list, shown for a member of two or more trees. Each row
+   is a full tap target, not a plain text link. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 3.5rem; /* 56px */
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  font-size: 1.1875rem; /* 19px — no matching token */
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.05s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .listItem:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+.listItem:active {
+  transform: translateY(1px);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}

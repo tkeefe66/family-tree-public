@@ -1,0 +1,53 @@
+/* 24x24, radius 6, matching the design — every checkbox in the app renders
+   through this shared control instead of the browser's own box. */
+.box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-bg-raised);
+}
+
+/* Still the real control — focused, tabbed to and submitted — just made
+   invisible and stretched to fill .box, so its own hit target covers the
+   whole visible square rather than a native checkbox's native size. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check {
+  display: none;
+  color: var(--color-text-on-accent);
+  pointer-events: none;
+}
+
+.box:has(.input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.box:has(.input:checked) .check {
+  display: block;
+}
+
+.box:has(.input:focus-visible) {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.box:has(.input:disabled) {
+  opacity: 0.6;
+}
+
+.box:has(.input:disabled) .input {
+  cursor: not-allowed;
+}

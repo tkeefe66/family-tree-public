@@ -1,0 +1,5 @@
+.error {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}

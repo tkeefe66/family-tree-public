@@ -1,0 +1,36 @@
+/* No shell here — this file sits above every layout (see error.tsx's own
+   comment on why) so there is no header, no nav, nothing to inherit from.
+   40rem is a reading-width cap with no matching token, same as
+   not-found.module.css's identical rule. */
+.main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Turn 9d's "Back to the tree" — a plain accent link, not a button, next to
+   "Try again". Same treatment as invite/accept's .notMe / login's .details
+   summary link. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--color-accent);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-accent-hover);
+  }
+}

@@ -1,0 +1,18 @@
+-- Ending someone's access to a tree is a curator action performed in the app,
+-- so the app role has to be able to do it. app_rw already had SELECT, INSERT
+-- and UPDATE on membership — joining a tree and being edited were reachable,
+-- leaving one was not.
+--
+-- This is a real widening and worth being explicit about: membership is an
+-- infra table with no RLS policy of its own (it is what DECIDES tenancy), so
+-- the grant is not tenant-scoped. The tenant is pinned in application code
+-- instead, from the caller's own session, and the action refuses anyone who is
+-- not a curator, refuses self-removal, and refuses leaving a tree with no
+-- curator.
+--
+-- The alternative was a `revoked_at` column using the UPDATE grant already
+-- held. Rejected: a revoked membership that still exists is a row every access
+-- check must remember to filter, and forgetting once leaves someone with access
+-- they were supposed to lose. A missed DELETE guard costs someone their access
+-- and a fresh invite; a missed revoked_at filter costs the opposite, silently.
+GRANT DELETE ON membership TO app_rw;

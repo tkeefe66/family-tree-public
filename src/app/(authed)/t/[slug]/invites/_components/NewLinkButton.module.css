@@ -1,0 +1,71 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+}
+
+/* A native <dialog>, opened with showModal(): it is in the top layer, so it is
+   not clipped by the table's horizontal scroller the way an in-cell panel was,
+   and it brings focus containment and Escape-to-close with it rather than
+   needing either hand-written. */
+.dialog {
+  /* Centring is `inset: 0` plus `margin: auto`, and both are stated here
+     rather than left to the UA stylesheet: setting `display: flex` on
+     .dialog[open] below replaces the UA's own open-dialog rule in Chrome, and
+     the box lands in the top-left corner without them. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100vh - var(--space-6) * 2);
+  overflow-y: auto;
+  width: min(34rem, calc(100vw - var(--space-5) * 2));
+  padding: var(--space-5);
+  /* A dialog is an "outer frame" (README: dialogs, empty states), not a
+     card — 22px radius with the 2px border that tier carries, same as
+     TakedownDialog.module.css's .panel. */
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* The dialog is a flex column only when open — a closed <dialog> must keep
+   `display: none`, and a bare `display: flex` here would override it and leave
+   the contents on the page. */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Same treatment as authed.module.css's .card h2 — a dialog title is a
+   panel heading, not bold body text. */
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+/* 17px, matching .roleBlurb's precedent for secondary prose beside a
+   heading — the 18px floor is for what a reader must read, not this. */
+.note {
+  margin: 0;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}

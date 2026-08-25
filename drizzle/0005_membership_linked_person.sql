@@ -1,0 +1,22 @@
+-- One person in the tree maps to at most one account. acceptInvite already
+-- refuses a person another member has claimed, but that guard is a read
+-- followed by an unrelated write: two invites for the same person, accepted
+-- at the same instant, both see "unclaimed" and both insert. Same reasoning
+-- as the family_union CHECK in 0003_graph_integrity.sql — an application-level
+-- guard is bypassable by any future code path that writes membership
+-- directly, so the invariant belongs at the storage layer.
+--
+-- The WHERE clause is load-bearing, not an optimization: linked_person_id is
+-- nullable and most members legitimately have none, so an UNCONDITIONAL
+-- unique index would allow exactly one unlinked member per tenant — it would
+-- break normal signup, not just the race. tests/invite-accept.test.ts asserts
+-- both halves (duplicate non-null rejected, multiple NULLs accepted) so a
+-- future "simplification" that drops the predicate fails loudly.
+--
+-- IF NOT EXISTS for the same reason 0003 is idempotent by construction: this
+-- file must apply cleanly to a database where it was already hand-applied.
+-- NOTE for the deploy gate: this cannot be created if existing rows already
+-- violate it. Check first:
+--   SELECT tenant_id, linked_person_id, count(*) FROM membership
+--    WHERE linked_person_id IS NOT NULL GROUP BY 1,2 HAVING count(*) > 1;
+CREATE UNIQUE INDEX IF NOT EXISTS "membership_linked_person_unique" ON "membership" USING btree ("tenant_id","linked_person_id") WHERE "membership"."linked_person_id" IS NOT NULL;

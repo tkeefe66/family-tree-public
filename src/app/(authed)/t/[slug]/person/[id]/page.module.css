@@ -1,0 +1,85 @@
+/*
+ * Chrome around the chart: the post-add banner, the summary card, and the
+ * action row. The picture itself is TreeChart.module.css's — this file styles
+ * nothing inside the viewport.
+ */
+
+/* The "X was added — keep going from them" banner, shown only after a
+   successful add (see the ?added= handling in page.tsx). Accent-tinted, not
+   the danger treatment details/page.module.css's .banner uses: this one
+   reports a success and offers the next step. */
+.addedBanner {
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  background: var(--color-accent-tint);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.addedBannerText {
+  margin-bottom: var(--space-3);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The maiden-name prompt, nested inside .addedBanner below the "keep going"
+   actions — a second, optional offer rather than a separate banner, since
+   it only ever appears together with the "was added" message it follows. */
+.maidenNamePromptText {
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-3);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.summary {
+  margin-bottom: var(--space-6);
+  padding: var(--space-5);
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.summaryName {
+  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+}
+
+.summaryFact {
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+/* The first fact is always the lifespan — a date, not prose — so it relaxes
+   to mono at 16px, same as everywhere else dates appear. The gender summary
+   and marital-status sentences after it stay body copy. */
+.summaryFact:first-of-type {
+  font-family: var(--font-mono);
+  font-size: 1rem; /* 16px */
+}
+
+/* The "Add a relative" / "Details & history" action row above uses tier-2
+   sizing (40px, bold, 10px radius) rather than authed.module.css's default
+   tier-1 link-button — this is a card's action row, not a screen's primary
+   next step. Element+class keeps this override's specificity above the
+   shared classes' regardless of stylesheet load order. */
+a.actionLink {
+  min-height: var(--control-height-inline);
+  padding: 0 14px;
+  border-width: 1px;
+  border-radius: var(--radius-md);
+  font-size: 1rem; /* 16px */
+}
+
+/* Separated from the action row above it by more than the usual gap, and by a
+   rule, because the buttons above add relatives and this one removes a person.
+   Adjacency is what makes a mis-tap likely; distance is the cheapest guard. */
+.removeRow {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}

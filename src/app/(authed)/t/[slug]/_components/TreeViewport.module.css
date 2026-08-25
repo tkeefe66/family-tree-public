@@ -1,0 +1,71 @@
+.wrap {
+  position: relative;
+  margin-bottom: var(--space-6);
+}
+
+/* overflow: auto is what makes this work with JavaScript disabled — the chart
+   is drawn at full size inside and the reader scrolls to reach it. With the
+   island active the transform does the moving and this is the clipping frame.
+   Same layout on every screen: at 390px it simply scrolls both ways rather
+   than shrinking text below the 18px floor. */
+.viewport {
+  position: relative;
+  height: 70vh;
+  min-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  /* The component handles pointers itself; without this the browser's own
+     panning steals the gesture on touch. */
+  touch-action: none;
+  cursor: grab;
+  /* Reaching the edge of the chart must not start scrolling the page behind
+     it mid-drag. */
+  overscroll-behavior: contain;
+}
+
+.grabbing { cursor: grabbing; }
+
+.content {
+  transform-origin: 0 0;
+  width: max-content;
+}
+
+.controls {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.control {
+  width: var(--control-height);
+  height: var(--control-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.controlWide {
+  width: auto;
+  padding: 0 var(--space-4);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover { border-color: var(--color-accent); }
+}

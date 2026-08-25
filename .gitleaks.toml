@@ -1,0 +1,23 @@
+title = "family-tree gitleaks config"
+
+# Extend (not replace) gitleaks' built-in ruleset.
+[extend]
+useDefault = true
+
+# .env.test holds fixed, clearly-labeled TEST-ONLY placeholder key material
+# (see .env.test header) — never real secrets, never reused outside tests.
+# The same placeholder values are quoted verbatim in the phase-0 planning
+# doc. Allowlist the exact strings rather than whole files, so the rest of
+# those files still gets scanned normally.
+[allowlist]
+description = "Test-only placeholder encryption keys (see .env.test)"
+regexes = [
+  '''dGVzdC1vbmx5LWtleS10ZXN0LW9ubHkta2V5LTEyMzQ=''',
+  # Original backup-key placeholder: decodes to 33 bytes, not 32 (off-by-one
+  # in the phase-0 plan) — fails encryptBackup()'s 32-byte check, so Task 12
+  # switched .env.test to the corrected value below. Kept allowlisted because
+  # it's still quoted verbatim in already-committed planning docs/diffs.
+  '''dGVzdC1vbmx5LWJhY2t1cC1rZXktMTIzNDU2Nzg5MDEy''',
+  # Task 12: corrected backup-key placeholder, decodes to exactly 32 bytes.
+  '''dGVzdC1vbmx5LWJhY2t1cC1rZXktMTIzNDU2Nzg5MDE=''',
+]

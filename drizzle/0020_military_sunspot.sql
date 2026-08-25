@@ -1,0 +1,2 @@
+ALTER TABLE "event" ADD COLUMN "from_place_id" uuid;--> statement-breakpoint
+ALTER TABLE "event" ADD CONSTRAINT "event_from_place_id_place_id_fk" FOREIGN KEY ("from_place_id") REFERENCES "public"."place"("id") ON DELETE no action ON UPDATE no action;
